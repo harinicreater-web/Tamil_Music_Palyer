@@ -1,0 +1,665 @@
+<!-- templates/index.html - Frontend Tamil Music Player -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>தமிழ் இசை மையம் | AI Music Player with Recommendations</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Poppins', 'Noto Sans Tamil', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #1a2a3a 0%, #0e1a24 100%);
+            padding: 20px;
+        }
+
+        /* Main container */
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding: 0 10px;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #FFD966, #FFB347);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo p {
+            color: #b9d0e0;
+            font-size: 0.8rem;
+        }
+
+        /* Search Bar */
+        .search-container {
+            flex: 1;
+            max-width: 400px;
+        }
+
+        .search-box {
+            display: flex;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50px;
+            padding: 5px 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .search-box input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 12px 8px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .search-box input::placeholder {
+            color: #a0b8c8;
+        }
+
+        .search-box button {
+            background: #FFB347;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            color: #1e2a2c;
+            transition: 0.2s;
+        }
+
+        .search-box button:hover {
+            background: #ffa01e;
+            transform: scale(1.05);
+        }
+
+        /* Main layout */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 25px;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Player section */
+        .player-section {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(10px);
+            border-radius: 2rem;
+            padding: 1.5rem;
+        }
+
+        .now-playing {
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .album-art {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 1rem;
+            background: linear-gradient(135deg, #2c3e2f, #1e2a2c);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 12px 25px rgba(0,0,0,0.4);
+            border: 3px solid rgba(255,210,90,0.5);
+        }
+
+        .album-art i {
+            font-size: 5rem;
+            color: #ffd966cc;
+        }
+
+        .song-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+            margin: 10px 0 5px;
+        }
+
+        .song-artist {
+            color: #cbd5e1;
+            font-size: 1rem;
+        }
+
+        /* Progress bar */
+        .progress-area {
+            margin: 1.5rem 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,240,0.2);
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #FFB347, #FFD966);
+            border-radius: 10px;
+        }
+
+        .time-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: #b9d0e0;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .ctrl-btn {
+            background: rgba(20,30,40,0.8);
+            border: none;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #FFE5B4;
+            transition: 0.2s;
+        }
+
+        .ctrl-btn.play-btn {
+            background: #FFB347;
+            color: #1e2a2c;
+            width: 70px;
+            height: 70px;
+            font-size: 2rem;
+        }
+
+        .ctrl-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Playlist & Recommendations */
+        .sidebar {
+            background: rgba(0,0,0,0.35);
+            backdrop-filter: blur(10px);
+            border-radius: 2rem;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid rgba(255,220,100,0.3);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 1rem;
+            background: transparent;
+            border: none;
+            color: #b9d0e0;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .tab.active {
+            color: #FFD966;
+            border-bottom: 2px solid #FFB347;
+        }
+
+        .content-pane {
+            flex: 1;
+            overflow-y: auto;
+            max-height: 500px;
+            padding: 0.5rem;
+        }
+
+        .song-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            margin: 6px 0;
+            background: rgba(255,245,210,0.05);
+            border-radius: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .song-item:hover {
+            background: rgba(255,200,100,0.2);
+            transform: translateX(5px);
+        }
+
+        .song-item.active {
+            background: rgba(255,180,70,0.25);
+            border-left: 4px solid #ffb347;
+        }
+
+        .song-info {
+            flex: 1;
+        }
+
+        .song-info h4 {
+            color: white;
+            font-size: 0.95rem;
+        }
+
+        .song-info p {
+            color: #b9d0e0;
+            font-size: 0.75rem;
+        }
+
+        .song-badge {
+            font-size: 0.7rem;
+            background: #ffb34733;
+            padding: 4px 8px;
+            border-radius: 20px;
+            color: #ffda99;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #b9d0e0;
+        }
+
+        .genre-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 10px;
+            margin: 10px 0;
+        }
+
+        .genre-chip {
+            background: rgba(255,180,70,0.2);
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            color: #FFD966;
+            transition: 0.2s;
+        }
+
+        .genre-chip:hover {
+            background: #FFB347;
+            color: #1e2a2c;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #8da3b5;
+            font-size: 0.75rem;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+<div class="app-container">
+    <div class="app-header">
+        <div class="logo">
+            <h1><i class="fas fa-music"></i> தமிழ் இசை</h1>
+            <p>AI-Powered Tamil Music Player</p>
+        </div>
+        <div class="search-container">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search songs, artists, albums...">
+                <button id="searchBtn"><i class="fas fa-search"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <!-- Player Section -->
+        <div class="player-section">
+            <div class="now-playing">
+                <div class="album-art">
+                    <i class="fas fa-drumstick-bite"></i>
+                </div>
+                <div class="song-title" id="currentTitle">Select a song</div>
+                <div class="song-artist" id="currentArtist">Tamil Hits</div>
+            </div>
+
+            <div class="progress-area">
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="time-info">
+                    <span id="currentTime">0:00</span>
+                    <span id="durationTime">0:00</span>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="ctrl-btn" id="prevBtn"><i class="fas fa-backward-step"></i></button>
+                <button class="ctrl-btn play-btn" id="playPauseBtn"><i class="fas fa-play"></i></button>
+                <button class="ctrl-btn" id="nextBtn"><i class="fas fa-forward-step"></i></button>
+            </div>
+        </div>
+
+        <!-- Sidebar with Playlist/Recommendations -->
+        <div class="sidebar">
+            <div class="tabs">
+                <button class="tab active" data-tab="recommended">🎵 Recommended</button>
+                <button class="tab" data-tab="trending">🔥 Trending</button>
+                <button class="tab" data-tab="search-results">🔍 Search</button>
+            </div>
+            
+            <div class="genre-filters" id="genreFilters"></div>
+            
+            <div id="recommendedPane" class="content-pane">
+                <div class="loading">Loading recommendations...</div>
+            </div>
+            <div id="trendingPane" class="content-pane" style="display: none;">
+                <div class="loading">Loading trending songs...</div>
+            </div>
+            <div id="searchPane" class="content-pane" style="display: none;">
+                <div class="loading">Search for songs to see results</div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        🎵 AI Recommendations based on your listening history | Tamil Music Collection
+    </footer>
+</div>
+
+<script>
+    // Audio player
+    const audio = new Audio();
+    let currentSong = null;
+    let currentPlaylist = [];
+    let currentIndex = 0;
+    let isPlaying = false;
+    let isSeeking = false;
+
+    // DOM elements
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const progressBar = document.getElementById('progressBar');
+    const progressFill = document.getElementById('progressFill');
+    const currentTimeSpan = document.getElementById('currentTime');
+    const durationSpan = document.getElementById('durationTime');
+    const currentTitleSpan = document.getElementById('currentTitle');
+    const currentArtistSpan = document.getElementById('currentArtist');
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+
+    // API calls
+    async function fetchAPI(url) {
+        const response = await fetch(url);
+        return response.json();
+    }
+
+    async function loadRecommendations() {
+        const songs = await fetchAPI('/api/recommend');
+        currentPlaylist = songs;
+        renderSongList(songs, 'recommendedPane');
+    }
+
+    async function loadTrending() {
+        const songs = await fetchAPI('/api/trending');
+        renderSongList(songs, 'trendingPane');
+    }
+
+    async function searchSongs(query) {
+        if (!query.trim()) return;
+        const songs = await fetchAPI(`/api/search?q=${encodeURIComponent(query)}`);
+        renderSongList(songs, 'searchPane');
+        document.querySelector('[data-tab="search-results"]').click();
+    }
+
+    async function loadGenreFilters() {
+        const genres = await fetchAPI('/api/genres');
+        const container = document.getElementById('genreFilters');
+        container.innerHTML = '<span class="genre-chip" data-genre="all">🎵 All</span>';
+        genres.forEach(genre => {
+            container.innerHTML += `<span class="genre-chip" data-genre="${genre}">${genre}</span>`;
+        });
+        
+        document.querySelectorAll('.genre-chip').forEach(chip => {
+            chip.addEventListener('click', async () => {
+                const genre = chip.dataset.genre;
+                if (genre === 'all') {
+                    loadRecommendations();
+                } else {
+                    const songs = await fetchAPI(`/api/genre/${genre}`);
+                    renderSongList(songs, 'recommendedPane');
+                    document.querySelector('[data-tab="recommended"]').click();
+                }
+            });
+        });
+    }
+
+    function renderSongList(songs, paneId) {
+        const container = document.getElementById(paneId);
+        if (!songs || songs.length === 0) {
+            container.innerHTML = '<div class="loading">No songs found 😢</div>';
+            return;
+        }
+        
+        container.innerHTML = '';
+        songs.forEach(song => {
+            const songDiv = document.createElement('div');
+            songDiv.className = 'song-item';
+            if (currentSong && currentSong.id === song.id) songDiv.classList.add('active');
+            
+            songDiv.innerHTML = `
+                <div class="song-info">
+                    <h4>${escapeHtml(song.title)}</h4>
+                    <p>${escapeHtml(song.artist)} • ${song.year || 'Unknown'}</p>
+                </div>
+                <div class="song-badge">${song.genre}</div>
+            `;
+            
+            songDiv.addEventListener('click', () => playSong(song, songs));
+            container.appendChild(songDiv);
+        });
+    }
+
+    function playSong(song, playlist) {
+        if (currentSong && currentSong.id === song.id && !audio.paused) {
+            audio.pause();
+            isPlaying = false;
+            updatePlayPauseUI();
+            return;
+        }
+        
+        currentSong = song;
+        currentPlaylist = playlist;
+        currentIndex = playlist.findIndex(s => s.id === song.id);
+        
+        audio.src = song.src;
+        audio.load();
+        audio.play().then(() => {
+            isPlaying = true;
+            updatePlayPauseUI();
+            updateNowPlaying();
+            recordListen(song.id);
+            highlightActiveSong();
+        }).catch(e => console.log("Play error:", e));
+        
+        audio.addEventListener('ended', () => {
+            nextTrack();
+        });
+    }
+
+    async function recordListen(songId) {
+        await fetch(`/api/listen/${songId}`, { method: 'POST' });
+        // Refresh recommendations after listening
+        loadRecommendations();
+    }
+
+    function updateNowPlaying() {
+        if (currentSong) {
+            currentTitleSpan.innerText = currentSong.title;
+            currentArtistSpan.innerText = currentSong.artist;
+        }
+    }
+
+    function highlightActiveSong() {
+        document.querySelectorAll('.song-item').forEach(item => item.classList.remove('active'));
+        const allPanes = ['recommendedPane', 'trendingPane', 'searchPane'];
+        allPanes.forEach(paneId => {
+            const container = document.getElementById(paneId);
+            if (container) {
+                const items = container.querySelectorAll('.song-item');
+                items.forEach((item, idx) => {
+                    const titleEl = item.querySelector('h4');
+                    if (titleEl && currentSong && titleEl.innerText === currentSong.title) {
+                        item.classList.add('active');
+                    }
+                });
+            }
+        });
+    }
+
+    function togglePlayPause() {
+        if (!currentSong) {
+            loadRecommendations().then(() => {
+                if (currentPlaylist.length > 0) playSong(currentPlaylist[0], currentPlaylist);
+            });
+            return;
+        }
+        
+        if (audio.paused) {
+            audio.play();
+            isPlaying = true;
+        } else {
+            audio.pause();
+            isPlaying = false;
+        }
+        updatePlayPauseUI();
+    }
+
+    function updatePlayPauseUI() {
+        const icon = playPauseBtn.querySelector('i');
+        if (isPlaying && !audio.paused) {
+            icon.className = 'fas fa-pause';
+        } else {
+            icon.className = 'fas fa-play';
+        }
+    }
+
+    function nextTrack() {
+        if (currentPlaylist.length === 0) return;
+        currentIndex = (currentIndex + 1) % currentPlaylist.length;
+        playSong(currentPlaylist[currentIndex], currentPlaylist);
+    }
+
+    function prevTrack() {
+        if (currentPlaylist.length === 0) return;
+        currentIndex = (currentIndex - 1 + currentPlaylist.length) % currentPlaylist.length;
+        playSong(currentPlaylist[currentIndex], currentPlaylist);
+    }
+
+    // Progress bar
+    function formatTime(seconds) {
+        if (isNaN(seconds) || seconds === Infinity) return "0:00";
+        const mins = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    function updateProgress() {
+        if (!isSeeking && audio.duration && !isNaN(audio.duration)) {
+            const percent = (audio.currentTime / audio.duration) * 100;
+            progressFill.style.width = `${percent}%`;
+            currentTimeSpan.innerText = formatTime(audio.currentTime);
+            durationSpan.innerText = formatTime(audio.duration);
+        }
+    }
+
+    progressBar.addEventListener('click', (e) => {
+        const rect = progressBar.getBoundingClientRect();
+        const percent = (e.clientX - rect.left) / rect.width;
+        if (audio.duration) {
+            audio.currentTime = percent * audio.duration;
+            updateProgress();
+        }
+    });
+
+    audio.addEventListener('timeupdate', updateProgress);
+    audio.addEventListener('loadedmetadata', updateProgress);
+    audio.addEventListener('play', () => { isPlaying = true; updatePlayPauseUI(); });
+    audio.addEventListener('pause', () => { isPlaying = false; updatePlayPauseUI(); });
+
+    playPauseBtn.addEventListener('click', togglePlayPause);
+    nextBtn.addEventListener('click', nextTrack);
+    prevBtn.addEventListener('click', prevTrack);
+    searchBtn.addEventListener('click', () => searchSongs(searchInput.value));
+    searchInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') searchSongs(searchInput.value);
+    });
+
+    // Tab switching
+    document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            const tabName = tab.dataset.tab;
+            document.getElementById('recommendedPane').style.display = tabName === 'recommended' ? 'block' : 'none';
+            document.getElementById('trendingPane').style.display = tabName === 'trending' ? 'block' : 'none';
+            document.getElementById('searchPane').style.display = tabName === 'search-results' ? 'block' : 'none';
+            
+            if (tabName === 'recommended' && document.getElementById('recommendedPane').innerHTML.includes('Loading')) {
+                loadRecommendations();
+            }
+            if (tabName === 'trending' && document.getElementById('trendingPane').innerHTML.includes('Loading')) {
+                loadTrending();
+            }
+        });
+    });
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // Initialize
+    loadRecommendations();
+    loadTrending();
+    loadGenreFilters();
+</script>
+</body>
+</html>
